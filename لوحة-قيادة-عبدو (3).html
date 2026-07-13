@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="لوحة عبدو">
+<title>لوحة قيادة عبدو</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { font-family:'Noto Sans Arabic','Segoe UI',sans-serif; direction:rtl; background:#0f1117; min-height:100vh; color:#e2e8f0; font-size:14px; }
+button { cursor:pointer; font-family:inherit; }
+input,select,textarea { font-family:inherit; }
+
+#header { background:linear-gradient(135deg,#1a2a1a 0%,#0f1117 50%,#1a1a2e 100%); border-bottom:1px solid #2d3748; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; position:sticky; top:0; z-index:100; }
+.hdr-title { font-size:20px; font-weight:800; color:#68d391; }
+.hdr-date { font-size:11px; color:#718096; margin-top:2px; }
+.hdr-clock { font-size:26px; font-weight:700; color:#fff; text-align:left; }
+.hdr-badges { display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; justify-content:flex-end; }
+.badge { padding:2px 9px; border-radius:20px; font-size:11px; }
+.badge-red { background:#e53e3e22; border:1px solid #e53e3e55; color:#fc8181; }
+.badge-green { background:#1a6b5a22; border:1px solid #1a6b5a55; color:#68d391; }
+.save-btn { background:#1a6b5a; border:none; border-radius:20px; padding:6px 14px; color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px; }
+
+#tabs { display:flex; border-bottom:1px solid #2d3748; background:#0f1117; overflow-x:auto; position:sticky; top:72px; z-index:99; }
+#tabs::-webkit-scrollbar { display:none; }
+.tab-btn { padding:11px 16px; border:none; background:transparent; color:#718096; border-bottom:2px solid transparent; font-size:12px; font-weight:600; white-space:nowrap; transition:all .2s; }
+.tab-btn.active { color:#68d391; border-bottom-color:#68d391; }
+
+#content { padding:16px; max-width:700px; margin:0 auto; }
+
+.progress-box { background:#1a202c; border-radius:12px; padding:14px 16px; margin-bottom:16px; border:1px solid #2d3748; }
+.progress-top { display:flex; justify-content:space-between; margin-bottom:8px; }
+.progress-label { font-size:12px; color:#a0aec0; }
+.progress-pct { font-size:20px; font-weight:800; color:#68d391; }
+.progress-track { background:#2d3748; border-radius:8px; height:8px; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(90deg,#1a6b5a,#68d391); border-radius:8px; transition:width .5s; }
+
+#role-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.role-card { background:#1a202c; border-radius:12px; padding:14px; cursor:pointer; border:1px solid #2d374844; transition:border-color .2s; }
+.rc-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+.rc-icon { font-size:20px; margin-bottom:3px; }
+.rc-name { font-size:13px; font-weight:700; color:#e2e8f0; }
+.rc-pct { font-size:20px; font-weight:800; }
+.rc-urgent { font-size:10px; color:#fc8181; background:#e53e3e22; padding:1px 6px; border-radius:10px; margin-top:2px; text-align:center; }
+.rc-bar-track { background:#2d3748; border-radius:6px; height:4px; }
+.rc-bar-fill { height:100%; border-radius:6px; transition:width .5s; }
+.rc-count { font-size:11px; color:#718096; margin-top:5px; }
+
+.upcoming-box { margin-top:16px; background:#1a202c; border-radius:12px; padding:14px 16px; border:1px solid #2d3748; }
+.upcoming-title { font-size:12px; font-weight:700; color:#a0aec0; margin-bottom:10px; }
+.upcoming-item { display:flex; justify-content:space-between; align-items:center; padding:8px 0; }
+.upcoming-item+.upcoming-item { border-top:1px solid #2d3748; }
+.upcoming-left { display:flex; align-items:center; gap:8px; font-size:12px; color:#e2e8f0; }
+.upcoming-days { font-size:11px; padding:3px 10px; border-radius:20px; font-weight:700; }
+
+#role-selector { display:flex; gap:6px; margin-bottom:14px; overflow-x:auto; padding-bottom:4px; }
+#role-selector::-webkit-scrollbar { display:none; }
+.role-sel-btn { padding:6px 14px; border-radius:20px; font-size:11px; font-weight:600; white-space:nowrap; border:1px solid #2d3748; background:transparent; color:#718096; transition:all .2s; }
+#add-task-row { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+#new-task-input { flex:1; min-width:140px; background:#1a202c; border:1px solid #2d3748; border-radius:8px; padding:10px 12px; color:#e2e8f0; font-size:13px; outline:none; direction:rtl; }
+#priority-select { background:#1a202c; border:1px solid #2d3748; border-radius:8px; padding:10px; color:#e2e8f0; font-size:12px; }
+.add-btn { border:none; border-radius:8px; padding:10px 16px; color:#fff; font-size:13px; font-weight:700; }
+.task-item { background:#1a202c; border-radius:10px; padding:11px 14px; display:flex; align-items:center; gap:10px; margin-bottom:7px; border:1px solid #2d3748; }
+.task-item.done { opacity:.45; }
+.task-check { width:20px; height:20px; border-radius:50%; border:2px solid #ccc; background:transparent; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:10px; color:#fff; }
+.task-text { flex:1; font-size:13px; color:#e2e8f0; }
+.task-text.done { text-decoration:line-through; }
+.prio-badge { font-size:10px; padding:2px 7px; border-radius:10px; flex-shrink:0; }
+.task-del { background:transparent; border:none; color:#4a5568; font-size:14px; padding:0 4px; }
+.empty-msg { text-align:center; padding:36px; color:#4a5568; font-size:13px; }
+
+#day-selector { display:flex; gap:6px; margin-bottom:14px; overflow-x:auto; padding-bottom:4px; }
+#day-selector::-webkit-scrollbar { display:none; }
+.day-btn { padding:6px 13px; border-radius:20px; font-size:12px; white-space:nowrap; border:1px solid #2d3748; background:transparent; color:#718096; transition:all .2s; }
+.day-btn.active { border-color:#68d391; background:#68d39122; color:#68d391; }
+.schedule-slot { background:#1a202c; border-radius:10px; padding:11px 14px; display:flex; align-items:center; gap:12px; margin-bottom:8px; border:1px solid #2d374844; border-right-width:4px; }
+.slot-time { font-size:15px; font-weight:800; min-width:48px; font-variant-numeric:tabular-nums; }
+.slot-icon { font-size:16px; }
+.slot-task { font-size:13px; color:#e2e8f0; }
+.slot-role-lbl { font-size:11px; margin-top:2px; }
+.task-del { background:transparent; border:none; color:#4a5568; font-size:14px; padding:0 4px; }
+.sched-note { text-align:center; font-size:11px; color:#4a5568; margin-top:10px; }
+.add-slot-btn { width:100%; background:#1a202c; border:1px dashed #2d3748; border-radius:10px; padding:12px; color:#4a5568; font-size:13px; margin-bottom:8px; }
+.add-slot-btn:active { border-color:#68d391; color:#68d391; }
+
+.milestone-card { background:#1a202c; border-radius:14px; padding:16px 18px; display:flex; align-items:center; gap:14px; margin-bottom:12px; border:1px solid #2d374844; flex-wrap:wrap; }
+.ms-icon { font-size:32px; }
+.ms-info { flex:1; min-width:130px; }
+.ms-label { font-size:15px; font-weight:700; color:#e2e8f0; }
+.ms-date { font-size:12px; color:#718096; margin-top:3px; }
+.ms-role { font-size:11px; margin-top:3px; }
+.ms-counter { text-align:center; }
+.ms-days { font-size:32px; font-weight:900; }
+.ms-days-lbl { font-size:11px; color:#718096; }
+.ms-actions { display:flex; gap:6px; width:100%; justify-content:flex-end; margin-top:8px; }
+.ms-edit-btn { background:#2d374855; border:1px solid #2d3748; border-radius:8px; padding:5px 10px; color:#a0aec0; font-size:12px; }
+.ms-del-btn { background:#e53e3e22; border:1px solid #e53e3e44; border-radius:8px; padding:5px 10px; color:#fc8181; font-size:12px; }
+.add-ms-btn { width:100%; background:#1a202c; border:1px dashed #2d3748; border-radius:14px; padding:16px; color:#4a5568; font-size:13px; margin-bottom:12px; }
+.warning-box { background:linear-gradient(135deg,#1a1a0f,#1a0f0f); border:1px solid #d69e2e44; border-radius:14px; padding:18px 20px; margin-top:4px; }
+.warning-title { font-size:13px; font-weight:700; color:#f6e05e; margin-bottom:8px; }
+.warning-text { font-size:12px; color:#a0aec0; line-height:1.9; }
+
+.modal-overlay { position:fixed; inset:0; background:#000000cc; z-index:999; display:flex; align-items:center; justify-content:center; padding:16px; }
+.modal { background:#1a202c; border-radius:16px; padding:20px; width:100%; max-width:420px; border:1px solid #2d3748; max-height:90vh; overflow-y:auto; }
+.modal h3 { font-size:16px; font-weight:700; color:#e2e8f0; margin-bottom:16px; }
+.modal-field { margin-bottom:12px; }
+.modal-label { font-size:12px; color:#a0aec0; margin-bottom:5px; display:block; }
+.modal-input { width:100%; background:#0f1117; border:1px solid #2d3748; border-radius:8px; padding:10px 12px; color:#e2e8f0; font-size:13px; outline:none; direction:rtl; }
+.modal-input:focus { border-color:#68d391; }
+.icon-grid { display:flex; flex-wrap:wrap; gap:8px; }
+.icon-opt { width:36px; height:36px; border-radius:8px; border:1px solid #2d3748; background:transparent; font-size:18px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.icon-opt.selected { border-color:#68d391; background:#68d39122; }
+.color-grid { display:flex; flex-wrap:wrap; gap:8px; }
+.color-opt { width:28px; height:28px; border-radius:50%; border:2px solid transparent; cursor:pointer; }
+.color-opt.selected { border-color:#fff; transform:scale(1.2); }
+.role-sel-list { display:flex; flex-direction:column; gap:6px; }
+.role-sel-item { display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:8px; border:1px solid #2d3748; background:transparent; cursor:pointer; font-family:inherit; font-size:13px; color:#a0aec0; }
+.role-sel-item.selected { color:#fff; }
+.modal-btns { display:flex; gap:8px; margin-top:16px; }
+.modal-save { flex:1; background:#1a6b5a; border:none; border-radius:8px; padding:11px; color:#fff; font-size:14px; font-weight:700; }
+.modal-cancel { background:#2d3748; border:none; border-radius:8px; padding:11px 16px; color:#a0aec0; font-size:14px; }
+
+.toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#1a6b5a; color:#fff; padding:10px 20px; border-radius:20px; font-size:13px; font-weight:600; z-index:9999; opacity:0; transition:opacity .3s; pointer-events:none; }
+.toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div>
+    <div class="hdr-title">لوحة قيادة عبدو</div>
+    <div class="hdr-date" id="date-str"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button class="save-btn" onclick="downloadSelf()">💾 حفظ</button>
+      <div class="hdr-clock" id="clock-str"></div>
+    </div>
+    <div class="hdr-badges">
+      <span class="badge badge-red" id="urgent-badge" style="display:none"></span>
+      <span class="badge badge-green" id="done-badge"></span>
+    </div>
+  </div>
+</div>
+
+<div id="tabs">
+  <button class="tab-btn active" onclick="switchTab('overview')">نظرة عامة</button>
+  <button class="tab-btn" onclick="switchTab('tasks')">المهام</button>
+  <button class="tab-btn" onclick="switchTab('schedule')">الجدول اليومي</button>
+  <button class="tab-btn" onclick="switchTab('milestones')">الأهداف الكبرى</button>
+</div>
+
+<div id="content"></div>
+<div id="modal-container"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ROLES = [
+  { id:"tashyeed", label:"تشييد",        icon:"🕌", color:"#1a6b5a" },
+  { id:"imam",     label:"الإمامة",       icon:"📿", color:"#5a3e8a" },
+  { id:"masters",  label:"الماجستير",     icon:"📚", color:"#1e5799" },
+  { id:"mazoon",   label:"مأذون الأنكحة", icon:"💍", color:"#8a3e5a" },
+  { id:"personal", label:"الشخصي",       icon:"🏠", color:"#3e6b2f" },
+];
+const PRIO_LABEL = { high:"عاجل", med:"متوسط", low:"منخفض" };
+const PRIO_COLOR = { high:"#e53e3e", med:"#d69e2e", low:"#38a169" };
+const MS_ICONS   = ["👶","📚","🚗","🕌","🏠","💍","🎯","✈️","💰","🏆","📝","❤️","🌙","⭐","🔑","🎓","🤝","📱"];
+const MS_COLORS  = ["#e53e3e","#1e5799","#c8860a","#1a6b5a","#5a3e8a","#8a3e5a","#d69e2e","#319795"];
+const DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+
+// ── EMBEDDED DATA (updated on each save) ─────────────────
+let tasks = {"tashyeed":[{"id":1,"text":"متابعة خطة التواصل الرقمي","done":false,"priority":"high"},{"id":2,"text":"تفعيل شراكة كلية ماهر التقنية","done":false,"priority":"high"},{"id":3,"text":"مراجعة ميزانية المشاريع الجارية","done":false,"priority":"med"}],"imam":[{"id":6,"text":"تحضير خطبة الجمعة","done":false,"priority":"high"},{"id":7,"text":"الدرس اليومي بعد الفجر","done":false,"priority":"med"}],"masters":[{"id":8,"text":"كتابة الفصل الثاني - الترجيحات","done":false,"priority":"high"},{"id":9,"text":"مراجعة مصادر في المكتبة الشاملة","done":false,"priority":"med"},{"id":10,"text":"التواصل مع المشرف","done":false,"priority":"low"}],"mazoon":[{"id":11,"text":"مراجعة طلبات العقود المعلقة","done":false,"priority":"low"}],"personal":[{"id":12,"text":"تجهيز غرفة المولود","done":false,"priority":"high"},{"id":13,"text":"متابعة موعد الطبيب القادم","done":false,"priority":"high"},{"id":14,"text":"بحث BYD Seal 7 - تمويل وسعر","done":false,"priority":"med"},{"id":15,"text":"وقت جودة مع الزوجة","done":false,"priority":"high"}]};
+let schedule = [{"day":0,"slots":[{"time":"04:00","role":"imam","task":"صلاة الفجر"},{"time":"06:00","role":"personal","task":"توصيل الزوجة - تحفيظ الصباح"},{"time":"06:30","role":"tashyeed","task":"دوام الجمعية"},{"time":"12:30","role":"imam","task":"صلاة الظهر + غداء + قيلولة"},{"time":"16:00","role":"masters","task":"بحث الماجستير"}]},{"day":1,"slots":[{"time":"04:00","role":"imam","task":"صلاة الفجر"},{"time":"06:00","role":"personal","task":"توصيل الزوجة - تحفيظ الصباح"},{"time":"06:30","role":"tashyeed","task":"دوام الجمعية"},{"time":"12:30","role":"imam","task":"صلاة الظهر + غداء + قيلولة"},{"time":"16:00","role":"masters","task":"بحث الماجستير"}]},{"day":2,"slots":[{"time":"04:00","role":"imam","task":"صلاة الفجر"},{"time":"06:00","role":"personal","task":"توصيل الزوجة - تحفيظ الصباح"},{"time":"06:30","role":"tashyeed","task":"دوام الجمعية"},{"time":"12:30","role":"imam","task":"صلاة الظهر + غداء + قيلولة"},{"time":"16:00","role":"masters","task":"بحث الماجستير"}]},{"day":3,"slots":[{"time":"04:00","role":"imam","task":"صلاة الفجر"},{"time":"06:00","role":"personal","task":"توصيل الزوجة - تحفيظ الصباح"},{"time":"06:30","role":"tashyeed","task":"دوام الجمعية"},{"time":"12:30","role":"imam","task":"صلاة الظهر + غداء + قيلولة"},{"time":"16:00","role":"masters","task":"بحث الماجستير"}]},{"day":4,"slots":[{"time":"04:00","role":"imam","task":"صلاة الفجر"},{"time":"06:00","role":"personal","task":"توصيل الزوجة - تحفيظ الصباح"},{"time":"06:30","role":"tashyeed","task":"دوام الجمعية"},{"time":"12:30","role":"imam","task":"صلاة الظهر + غداء + قيلولة"},{"time":"16:00","role":"masters","task":"بحث الماجستير"}]},{"day":5,"slots":[{"time":"04:00","role":"imam","task":"صلاة الفجر"},{"time":"06:00","role":"personal","task":"توصيل الزوجة - تحفيظ الصباح"},{"time":"09:00","role":"imam","task":"تحضير خطبة الجمعة"},{"time":"12:00","role":"imam","task":"صلاة الجمعة + الخطبة"},{"time":"14:00","role":"personal","task":"راحة + وقت عائلي"},{"time":"16:00","role":"masters","task":"بحث الماجستير"}]},{"day":6,"slots":[{"time":"04:00","role":"imam","task":"صلاة الفجر"},{"time":"06:00","role":"personal","task":"توصيل الزوجة - تحفيظ الصباح"},{"time":"06:30","role":"tashyeed","task":"دوام الجمعية"},{"time":"12:30","role":"imam","task":"صلاة الظهر + غداء + قيلولة"},{"time":"16:00","role":"masters","task":"بحث الماجستير"}]}];
+let milestones = [{"id":1,"label":"مولودك القادم","date":"2025-09-01","icon":"👶","color":"#e53e3e","role":"personal"},{"id":2,"label":"تسليم الرسالة","date":"2025-12-01","icon":"📚","color":"#1e5799","role":"masters"},{"id":3,"label":"شراء السيارة","date":"2025-08-01","icon":"🚗","color":"#c8860a","role":"personal"}];
+// ── END EMBEDDED DATA ─────────────────────────────────────
+
+// ── GITHUB AUTO SAVE ──────────────────────────────────────
+const GH_TOKEN = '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';
+const GH_REPO  = 'Abdulrahman-mu/dashboard';
+const GH_FILE  = 'index.html';
+const GH_API   = `https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE}`;
+
+async function downloadSelf(){
+  showToast('⏳ جاري الحفظ...');
+  try {
+    // Build updated HTML
+    let html = document.documentElement.outerHTML;
+    const tJ = JSON.stringify(tasks);
+    const sJ = JSON.stringify(schedule);
+    const mJ = JSON.stringify(milestones);
+    html = html.replace(/let tasks = \{[\s\S]*?\};\nlet schedule/, `let tasks = ${tJ};\nlet schedule`);
+    html = html.replace(/let schedule = \[[\s\S]*?\];\nlet milestones/, `let schedule = ${sJ};\nlet milestones`);
+    html = html.replace(/let milestones = \[[\s\S]*?\];\n\/\/ ── END EMBEDDED/, `let milestones = ${mJ};\n// ── END EMBEDDED`);
+
+    // Get current SHA
+    const info = await fetch(GH_API, {
+      headers: { Authorization: `token ${GH_TOKEN}`, Accept: 'application/vnd.github.v3+json' }
+    }).then(r => r.json());
+
+    // Push update
+    const res = await fetch(GH_API, {
+      method: 'PUT',
+      headers: { Authorization: `token ${GH_TOKEN}`, Accept: 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: 'تحديث اللوحة',
+        content: btoa(unescape(encodeURIComponent(html))),
+        sha: info.sha
+      })
+    });
+
+    if(res.ok) showToast('✅ تم الحفظ على GitHub!');
+    else showToast('❌ فشل الحفظ - تحقق من الاتصال');
+  } catch(e) {
+    showToast('❌ خطأ: ' + e.message);
+  }
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── STATE ─────────────────────────────────────────────────
+let activeTab  = 'overview';
+let activeRole = 'tashyeed';
+let activeDay  = new Date().getDay();
+
+function role(id){ return ROLES.find(r=>r.id===id)||ROLES[0]; }
+function daysUntil(d){ return Math.ceil((new Date(d)-new Date())/86400000); }
+function nextId(arr){ return arr.length?Math.max(...arr.map(x=>x.id))+1:1; }
+
+// ── CLOCK ─────────────────────────────────────────────────
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clock-str').textContent=now.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('date-str').textContent=now.toLocaleDateString('ar-SA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const all=Object.values(tasks).flat();
+  const done=all.filter(t=>t.done).length;
+  const urgent=all.filter(t=>!t.done&&t.priority==='high').length;
+  const ub=document.getElementById('urgent-badge'),db=document.getElementById('done-badge');
+  if(urgent>0){ub.textContent=`🔴 ${urgent} مهمة عاجلة`;ub.style.display='';}else ub.style.display='none';
+  db.textContent=`✅ ${done}/${all.length} مكتمل`;
+}
+
+// ── TABS ──────────────────────────────────────────────────
+function switchTab(tab){
+  activeTab=tab;
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['overview','tasks','schedule','milestones'][i]===tab);
+  });
+  render();
+}
+
+// ── RENDER ────────────────────────────────────────────────
+function render(){
+  const c=document.getElementById('content');
+  if(activeTab==='overview') c.innerHTML=renderOverview();
+  else if(activeTab==='tasks') c.innerHTML=renderTasks();
+  else if(activeTab==='schedule') c.innerHTML=renderSchedule();
+  else c.innerHTML=renderMilestones();
+}
+
+// OVERVIEW
+function renderOverview(){
+  const all=Object.values(tasks).flat();
+  const done=all.filter(t=>t.done).length;
+  const pct=Math.round((done/all.length)*100);
+  const cards=ROLES.map(r=>{
+    const rt=tasks[r.id]||[];
+    const d=rt.filter(t=>t.done).length,u=rt.filter(t=>!t.done&&t.priority==='high').length;
+    const p=rt.length>0?Math.round((d/rt.length)*100):100;
+    return `<div class="role-card" onclick="goTasks('${r.id}')" style="border-color:${r.color}33">
+      <div class="rc-top">
+        <div><div class="rc-icon">${r.icon}</div><div class="rc-name">${r.label}</div></div>
+        <div style="text-align:left"><div class="rc-pct" style="color:${r.color}">${p}%</div>${u>0?`<div class="rc-urgent">${u} عاجل</div>`:''}</div>
+      </div>
+      <div class="rc-bar-track"><div class="rc-bar-fill" style="width:${p}%;background:${r.color}"></div></div>
+      <div class="rc-count">${d}/${rt.length} مكتمل</div>
+    </div>`;
+  }).join('');
+  const upcoming=[...milestones].sort((a,b)=>daysUntil(a.date)-daysUntil(b.date)).map(m=>{
+    const d=daysUntil(m.date);
+    return `<div class="upcoming-item">
+      <div class="upcoming-left"><span>${m.icon}</span><span>${m.label}</span></div>
+      <span class="upcoming-days" style="background:${m.color}22;color:${m.color};border:1px solid ${m.color}44">${d>0?d+' يوم':'اليوم!'}</span>
+    </div>`;
+  }).join('');
+  return `<div class="progress-box">
+    <div class="progress-top"><span class="progress-label">إنجاز اليوم</span><span class="progress-pct">${pct}%</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+  </div>
+  <div id="role-grid">${cards}</div>
+  <div class="upcoming-box"><div class="upcoming-title">⏳ أقرب الأحداث</div>${upcoming}</div>`;
+}
+function goTasks(id){ activeRole=id; switchTab('tasks'); }
+
+// TASKS
+function renderTasks(){
+  const r=role(activeRole);
+  const btns=ROLES.map(ro=>{
+    const a=ro.id===activeRole;
+    return `<button class="role-sel-btn" onclick="setRole('${ro.id}')"
+      style="border-color:${a?ro.color:'#2d3748'};background:${a?ro.color+'22':'transparent'};color:${a?ro.color:'#718096'}">${ro.icon} ${ro.label}</button>`;
+  }).join('');
+  const list=tasks[activeRole]||[];
+  const items=list.length===0?`<div class="empty-msg">لا توجد مهام — أضف واحدة!</div>`
+    :list.map(t=>`<div class="task-item${t.done?' done':''}">
+      <button class="task-check" onclick="toggleTask('${activeRole}',${t.id})"
+        style="border-color:${t.done?'#68d391':PRIO_COLOR[t.priority]};background:${t.done?'#68d391':'transparent'}">${t.done?'✓':''}</button>
+      <span class="task-text${t.done?' done':''}">${t.text}</span>
+      <span class="prio-badge" style="background:${PRIO_COLOR[t.priority]}22;color:${PRIO_COLOR[t.priority]};border:1px solid ${PRIO_COLOR[t.priority]}44">${PRIO_LABEL[t.priority]}</span>
+      <button class="task-del" onclick="deleteTask('${activeRole}',${t.id})">✕</button>
+    </div>`).join('');
+  return `<div id="role-selector">${btns}</div>
+    <div id="add-task-row">
+      <input id="new-task-input" placeholder="مهمة جديدة..." type="text" autocomplete="off">
+      <select id="priority-select"><option value="high">عاجل</option><option value="med" selected>متوسط</option><option value="low">منخفض</option></select>
+      <button class="add-btn" onclick="addTask()" style="background:${r.color}">+ إضافة</button>
+    </div>
+    <div>${items}</div>`;
+}
+function setRole(id){ activeRole=id; render(); }
+function toggleTask(rid,tid){ tasks[rid]=tasks[rid].map(t=>t.id===tid?{...t,done:!t.done}:t); updateClock(); render(); }
+function deleteTask(rid,tid){ tasks[rid]=tasks[rid].filter(t=>t.id!==tid); updateClock(); render(); }
+function addTask(){
+  const inp=document.getElementById('new-task-input');
+  const sel=document.getElementById('priority-select');
+  if(!inp) return;
+  const txt=inp.value.trim();
+  if(!txt) return;
+  if(!tasks[activeRole]) tasks[activeRole]=[];
+  tasks[activeRole].push({id:Date.now(),text:txt,done:false,priority:sel?sel.value:'med'});
+  inp.value='';
+  updateClock(); render();
+}
+
+// SCHEDULE
+function renderSchedule(){
+  const dayBtns=DAYS.map((d,i)=>`<button class="day-btn${i===activeDay?' active':''}" onclick="setDay(${i})">${d}</button>`).join('');
+  const dayData=schedule.find(s=>s.day===activeDay)||{slots:[]};
+  const sorted=[...dayData.slots].sort((a,b)=>a.time.localeCompare(b.time));
+  const slots=sorted.map((s,i)=>{
+    const r=role(s.role);
+    return `<div class="schedule-slot" style="border-color:${r.color}44;border-right-color:${r.color}">
+      <div class="slot-time" style="color:${r.color}">${s.time}</div>
+      <div class="slot-icon">${r.icon}</div>
+      <div style="flex:1"><div class="slot-task">${s.task}</div><div class="slot-role-lbl" style="color:${r.color}">${r.label}</div></div>
+      <button class="task-del" onclick="openSlotModal(${activeDay},${i},true)">✏️</button>
+      <button class="task-del" onclick="deleteSlot(${activeDay},${i})">✕</button>
+    </div>`;
+  }).join('');
+  return `<div id="day-selector">${dayBtns}</div>${slots}
+    <button class="add-slot-btn" onclick="openSlotModal(${activeDay},-1,false)">+ إضافة وقت جديد</button>
+    <div class="sched-note">✏️ تعديل &nbsp;|&nbsp; ✕ حذف</div>`;
+}
+function setDay(i){ activeDay=i; render(); }
+function deleteSlot(dayIdx,slotIdx){
+  const d=schedule.find(s=>s.day===dayIdx);
+  const sorted=[...d.slots].sort((a,b)=>a.time.localeCompare(b.time));
+  const target=sorted[slotIdx];
+  d.slots=d.slots.filter(s=>!(s.time===target.time&&s.task===target.task&&s.role===target.role));
+  render();
+}
+function openSlotModal(dayIdx,slotIdx,isEdit){
+  const d=schedule.find(s=>s.day===dayIdx)||{slots:[]};
+  const sorted=[...d.slots].sort((a,b)=>a.time.localeCompare(b.time));
+  const ex=isEdit?sorted[slotIdx]:null;
+  window._slotRole=ex?ex.role:'imam';
+  window._slotOld=ex;
+  const roleBtns=ROLES.map(r=>{
+    const sel=window._slotRole===r.id;
+    return `<button class="role-sel-item${sel?' selected':''}" id="srl-${r.id}" onclick="selectSlotRole('${r.id}')"
+      style="${sel?`background:${r.color}22;border-color:${r.color};color:${r.color}`:''}">
+      ${r.icon} ${r.label}</button>`;
+  }).join('');
+  document.getElementById('modal-container').innerHTML=`
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">
+      <h3>${isEdit?'تعديل الوقت':'إضافة وقت'}</h3>
+      <div class="modal-field"><label class="modal-label">الوقت</label><input class="modal-input" type="time" id="sl-time" value="${ex?ex.time:'08:00'}"></div>
+      <div class="modal-field"><label class="modal-label">الدور</label><div class="role-sel-list">${roleBtns}</div></div>
+      <div class="modal-field"><label class="modal-label">الوصف</label><input class="modal-input" id="sl-task" placeholder="وصف النشاط..." value="${ex?ex.task:''}"></div>
+      <div class="modal-btns">
+        <button class="modal-save" onclick="saveSlot(${dayIdx},${isEdit})">حفظ</button>
+        <button class="modal-cancel" onclick="closeModal()">إلغاء</button>
+      </div>
+    </div></div>`;
+}
+function selectSlotRole(id){
+  window._slotRole=id;
+  ROLES.forEach(r=>{
+    const b=document.getElementById(`srl-${r.id}`);
+    if(!b) return;
+    if(r.id===id){b.classList.add('selected');b.style.background=r.color+'22';b.style.borderColor=r.color;b.style.color=r.color;}
+    else{b.classList.remove('selected');b.style.background='transparent';b.style.borderColor='#2d3748';b.style.color='#a0aec0';}
+  });
+}
+function saveSlot(dayIdx,isEdit){
+  const time=document.getElementById('sl-time').value;
+  const task=document.getElementById('sl-task').value.trim();
+  if(!task) return;
+  const d=schedule.find(s=>s.day===dayIdx);
+  if(isEdit&&window._slotOld){
+    d.slots=d.slots.filter(s=>!(s.time===window._slotOld.time&&s.task===window._slotOld.task&&s.role===window._slotOld.role));
+  }
+  d.slots.push({time,role:window._slotRole,task});
+  closeModal(); render();
+}
+
+// MILESTONES
+function renderMilestones(){
+  const cards=[...milestones].sort((a,b)=>new Date(a.date)-new Date(b.date)).map(m=>{
+    const d=daysUntil(m.date),r=role(m.role);
+    return `<div class="milestone-card" style="border-color:${m.color}44">
+      <div class="ms-icon">${m.icon}</div>
+      <div class="ms-info">
+        <div class="ms-label">${m.label}</div>
+        <div class="ms-date">${new Date(m.date).toLocaleDateString('ar-SA',{year:'numeric',month:'long',day:'numeric'})}</div>
+        <div class="ms-role" style="color:${r.color}">${r.icon} ${r.label}</div>
+      </div>
+      <div class="ms-counter"><div class="ms-days" style="color:${m.color}">${Math.abs(d)}</div><div class="ms-days-lbl">${d>0?'يوم متبقي':'يوم مضى'}</div></div>
+      <div class="ms-actions"><button class="ms-edit-btn" onclick="openMsModal(${m.id})">✏️ تعديل</button><button class="ms-del-btn" onclick="deleteMilestone(${m.id})">🗑️ حذف</button></div>
+    </div>`;
+  }).join('');
+  return `${cards}
+    <button class="add-ms-btn" onclick="openMsModal(-1)">+ إضافة هدف جديد</button>
+    <div class="warning-box"><div class="warning-title">⚠️ تذكير مهم</div>
+    <div class="warning-text">أنت تشتغل في <strong style="color:#f6e05e">٦ أدوار بالتوازي</strong> مع مولود قادم.
+    أولويتك الأعلى الآن هي <strong style="color:#68d391">الزوجة والمولود</strong>.
+    تأكد من وجود وقت محمي لا تتنازل عنه لأي دور آخر.</div></div>`;
+}
+function deleteMilestone(id){ milestones=milestones.filter(m=>m.id!==id); render(); }
+function openMsModal(id){
+  const m=id>0?milestones.find(x=>x.id===id):null;
+  window._msIcon=m?m.icon:'🎯'; window._msColor=m?m.color:MS_COLORS[0]; window._msRole=m?m.role:'personal';
+  const icons=MS_ICONS.map((ic,idx)=>`<button class="icon-opt${window._msIcon===ic?' selected':''}" id="msi-${idx}" onclick="selMsIcon(${idx})">${ic}</button>`).join('');
+  const colors=MS_COLORS.map(c=>`<div class="color-opt${window._msColor===c?' selected':''}" id="msc-${c.replace('#','')}" onclick="selMsColor('${c}')" style="background:${c}"></div>`).join('');
+  const roleBtns=ROLES.map(r=>{
+    const sel=window._msRole===r.id;
+    return `<button class="role-sel-item${sel?' selected':''}" id="msr-${r.id}" onclick="selMsRole('${r.id}')"
+      style="${sel?`background:${r.color}22;border-color:${r.color};color:${r.color}`:''}">
+      ${r.icon} ${r.label}</button>`;
+  }).join('');
+  document.getElementById('modal-container').innerHTML=`
+    <div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal">
+      <h3>${m?'تعديل الهدف':'هدف جديد'}</h3>
+      <div class="modal-field"><label class="modal-label">اسم الهدف</label><input class="modal-input" id="ms-lbl" placeholder="مثال: سفر العمرة" value="${m?m.label:''}"></div>
+      <div class="modal-field"><label class="modal-label">التاريخ المستهدف</label><input class="modal-input" type="date" id="ms-dt" value="${m?m.date:''}"></div>
+      <div class="modal-field"><label class="modal-label">الأيقونة</label><div class="icon-grid">${icons}</div></div>
+      <div class="modal-field"><label class="modal-label">اللون</label><div class="color-grid">${colors}</div></div>
+      <div class="modal-field"><label class="modal-label">الدور المرتبط</label><div class="role-sel-list">${roleBtns}</div></div>
+      <div class="modal-btns">
+        <button class="modal-save" onclick="saveMilestone(${id})">حفظ</button>
+        <button class="modal-cancel" onclick="closeModal()">إلغاء</button>
+      </div>
+    </div></div>`;
+}
+function selMsIcon(idx){
+  window._msIcon=MS_ICONS[idx];
+  document.querySelectorAll('.icon-opt').forEach((b,i)=>b.classList.toggle('selected',i===idx));
+}
+function selMsColor(c){
+  window._msColor=c;
+  document.querySelectorAll('.color-opt').forEach(b=>b.classList.toggle('selected',b.id===`msc-${c.replace('#','')}`));
+}
+function selMsRole(id){
+  window._msRole=id;
+  ROLES.forEach(r=>{
+    const b=document.getElementById(`msr-${r.id}`);if(!b)return;
+    if(r.id===id){b.classList.add('selected');b.style.background=r.color+'22';b.style.borderColor=r.color;b.style.color=r.color;}
+    else{b.classList.remove('selected');b.style.background='transparent';b.style.borderColor='#2d3748';b.style.color='#a0aec0';}
+  });
+}
+function saveMilestone(id){
+  const label=document.getElementById('ms-lbl').value.trim(),date=document.getElementById('ms-dt').value;
+  if(!label||!date) return;
+  if(id>0) milestones=milestones.map(m=>m.id===id?{...m,label,date,icon:window._msIcon,color:window._msColor,role:window._msRole}:m);
+  else milestones.push({id:nextId(milestones),label,date,icon:window._msIcon,color:window._msColor,role:window._msRole});
+  closeModal(); render();
+}
+
+function closeModal(){ document.getElementById('modal-container').innerHTML=''; }
+
+updateClock();
+setInterval(updateClock,60000);
+render();
+</script>
+</body>
+</html>
